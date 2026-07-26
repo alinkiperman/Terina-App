@@ -7,8 +7,8 @@ from backend.scan_model import ScanModel
 from communication.api import AppAPI
 from communication.application_state import ApplicationState
 from communication.patient_controller import PatientController
-from communication.query import DataQueries
 from communication.scan_controller import ScanController
+from communication.query import DataQueries
 
 from frontend.app import App
 

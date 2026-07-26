@@ -1,5 +1,6 @@
 -- Defines the relational schema for the Terina educational database.
 -- The tables store patients, scan sessions, medical profiles, images, and results.
+-- drop database terina_app;
 
 CREATE DATABASE terina_app;
 USE terina_app;
