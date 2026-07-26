@@ -6,6 +6,39 @@ The system provides a MySQL database, backend logic, an internal AppAPI communic
 
 Patient information is synthetic, and the project is intended solely as a clinical decision-support infrastructure prototype developed as part of a Health Information Systems course.
 
+## Setup and Run
+
+Requirements:
+
+- Python 3.10 or later
+- A running MySQL server
+
+From the project root, create and activate a virtual environment, then install the dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Create the local environment file and replace the example values with the MySQL credentials for your computer:
+
+```bash
+cp .env.example .env
+```
+
+Initialize the database schema and load the synthetic dataset:
+
+```bash
+python -m backend.serverInitiation
+```
+
+Start the application:
+
+```bash
+python -m communication.main
+```
+
 ## Architecture
 
 - `backend/db_connector.py` defines the database connector class.

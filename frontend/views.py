@@ -307,7 +307,7 @@ class WelcomeFrame(ttk.Frame):
 
         subtitle = ttk.Label(
             container,
-            text="Rule-Based Clinical Decision Support Prototype",
+            text="Seeing the brain through the eye",
             style="WelcomeSubtitle.TLabel"
         )
         subtitle.grid(row=1, column=0, pady=(0, 30))

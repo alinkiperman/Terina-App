@@ -3,11 +3,13 @@
 from backend.db_connector import DatabaseConnector
 from backend.patient_model import PatientModel
 from backend.scan_model import ScanModel
+
 from communication.api import AppAPI
 from communication.application_state import ApplicationState
 from communication.patient_controller import PatientController
 from communication.query import DataQueries
 from communication.scan_controller import ScanController
+
 from frontend.app import App
 
 
