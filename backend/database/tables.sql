@@ -33,8 +33,11 @@ CREATE TABLE Medical_Profile (
     previous_eye_disease BOOLEAN NOT NULL,
     profile_date DATE NOT NULL,
 
-    FOREIGN KEY (session_id) REFERENCES Scan_Session(session_id),
-    UNIQUE (session_id)
+    -- One medical profile is allowed for each scan session.
+    CONSTRAINT fk_medical_profile_scan_session
+        FOREIGN KEY (session_id) REFERENCES Scan_Session(session_id),
+    CONSTRAINT uq_medical_profile_session
+        UNIQUE (session_id)
 );
 
 
