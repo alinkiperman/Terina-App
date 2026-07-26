@@ -1,13 +1,40 @@
+"""Generates synthetic demographic data for the educational patient records."""
+
 import random
 from datetime import date, timedelta
 
 
-FIRST_NAMES = ["David", "Sarah", "Michael", "Rachel", "Daniel", "Maya", "Noa", "Yosef"]
+FIRST_NAMES = [
+    "David",
+    "Sarah",
+    "Michael",
+    "Rachel",
+    "Daniel",
+    "Maya",
+    "Noa",
+    "Yosef"
+]
 LAST_NAMES = ["Cohen", "Levi", "Greenberg", "Shalev", "Azoulay", "Katz", "Friedman"]
+
+FIRST_NAME_GENDERS = {
+    "David": "Male",
+    "Michael": "Male",
+    "Daniel": "Male",
+    "Yosef": "Male",
+    "Sarah": "Female",
+    "Rachel": "Female",
+    "Maya": "Female",
+    "Noa": "Female",
+}
 
 
 def random_full_name():
     return f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}"
+
+
+def gender_from_full_name(full_name):
+    first_name = str(full_name).split()[0]
+    return FIRST_NAME_GENDERS.get(first_name)
 
 
 def random_gender():
@@ -28,5 +55,3 @@ def random_phone():
 def random_email(full_name):
     name = full_name.lower().replace(" ", ".")
     return f"{name}{random.randint(1, 999)}@gmail.com"
-
-

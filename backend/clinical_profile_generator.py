@@ -1,5 +1,9 @@
+"""Generates deterministic synthetic medical profiles for the educational dataset.
+The rules simulate prototype data and do not perform AI-based clinical analysis."""
+
 from datetime import date
-from hashlib import sha256 # Simulation algorithm, because using random() will give diff val every activation ,
+from hashlib import sha256
+# Simulation algorithm, because using random() will give diff val every activation ,
 # based on DME,DR,risk score and age using probability
 
 

@@ -1,8 +1,11 @@
+"""Builds the in-memory table records used to initialize the SQL database."""
+
 import pandas as pd
 from datetime import datetime
+
 from backend.random_data import (
     random_full_name,
-    random_gender,
+    gender_from_full_name,
     random_date_of_birth,
     random_phone,
     random_email,
@@ -12,9 +15,9 @@ from backend.clinical_profile_generator import (
     summarize_patient_analysis,
 )
 
+INITIAL_SCAN_SESSION_DATE = datetime(2026, 1, 1).date()
 
 
-# CLASS TABLE
 class Table:
     def __init__(self, table_name, data, pks=None, fks=None, ref_tables=None, refs=None):
         self.table_name = table_name
@@ -26,8 +29,7 @@ class Table:
         self.ref_tables = ref_tables or []
         self.refs = refs or []
 
-# HELP FUNCTIONS FOR STR MANIPULATIONS, BECAUSE THE COL NAME CONTAINS:
-
+# HELP FUNCTIONS FOR STR MANIPULATIONS
 def extract_patient_id(image_name):
     return str(image_name)[:4]
 
@@ -36,7 +38,7 @@ def extract_eye_side(image_name):
     if len(parts) < 2:
         return None
 
-    eye_code = parts[1]
+    eye_code = parts[1].upper()
 
     if eye_code == "OD":
         return "Right"
@@ -45,7 +47,7 @@ def extract_eye_side(image_name):
     else:
         return None
 
-# MAKING SURE "--" VALUE WILL REPRESENT UNKNOWN SAME AS DATABASE
+# MAKING SURE "--" VALUE WILL REPRESENT NULL SAME AS DATABASE
 def clean_dr(value):
     if pd.isna(value):
         return None
@@ -58,6 +60,7 @@ def clean_dr(value):
     return value
 
 
+# HELP FUNCTIONS FOR ANALYSIS RESULT
 def calculate_clinical_insight(dme, dr):
     dme = int(dme) if not pd.isna(dme) else 0
     dr = clean_dr(dr)
@@ -118,7 +121,7 @@ def calculate_clinical_insight(dme, dr):
     }
 
 
-def build_analysis_result(session_id, modality, image_name, dme, dr,
+def build_analysis_result(session_id, modality, image_name, eye_side, dme, dr,
                           confidence_score=None, analysis_date=None):
     insight = calculate_clinical_insight(dme, dr)
 
@@ -126,6 +129,7 @@ def build_analysis_result(session_id, modality, image_name, dme, dr,
         "session_id": session_id,
         "modality": modality,
         "image_name": image_name,
+        "eye_side": eye_side,
         "DME": dme,
         "DR": clean_dr(dr),
         "confidence_score": confidence_score,
@@ -136,8 +140,8 @@ def build_analysis_result(session_id, modality, image_name, dme, dr,
         "analysis_date": analysis_date or datetime.today().date()
     }
 
-# CREATING THE TABLES
 
+# CREATING THE TABLES (for SQL)
 def patient(fundus_df, oct_df):
     all_names = pd.concat([fundus_df["Name"], oct_df["Name"]], ignore_index=True)
     patient_ids = all_names.apply(extract_patient_id).drop_duplicates()
@@ -151,7 +155,7 @@ def patient(fundus_df, oct_df):
             "patient_id": patient_id,
             "full_name": full_name,
             "date_of_birth": random_date_of_birth(),
-            "gender": random_gender(),
+            "gender": gender_from_full_name(full_name),
             "phone": random_phone(),
             "email": random_email(full_name)
         })
@@ -166,7 +170,7 @@ def patient(fundus_df, oct_df):
 
 
 def scan_session(fundus_df, oct_df):
-    session_date = datetime.today().date()
+    session_date = INITIAL_SCAN_SESSION_DATE
 
     fundus_patient_ids = set(fundus_df["Name"].apply(extract_patient_id))
     oct_patient_ids = set(oct_df["Name"].apply(extract_patient_id))
@@ -227,13 +231,12 @@ def medical_profile(scan_session_table, patient_table, analysis_table):
         )
 
         profiles.append({
-            "patient_id": patient_id,
             "diabetes": profile["diabetes"],
             "family_history_diabetes": profile["family_history_diabetes"],
             "hypertension": profile["hypertension"],
             "vision_problems": profile["vision_problems"],
             "previous_eye_disease": profile["previous_eye_disease"],
-            "profile_date": datetime.today().date(),
+            "profile_date": session["session_date"],
             "session_id": session["session_id"]
         })
 
@@ -243,9 +246,9 @@ def medical_profile(scan_session_table, patient_table, analysis_table):
         table_name="Medical_Profile",
         data=medical_df,
         pks=["profile_id"],
-        fks=["patient_id", "session_id"],
-        ref_tables=["Patient", "Scan_Session"],
-        refs=["patient_id", "session_id"]
+        fks=["session_id"],
+        ref_tables=["Scan_Session"],
+        refs=["session_id"]
     )
 
 
@@ -322,6 +325,7 @@ def analysis_results(fundus_df, oct_df, scan_session_table):
             session_id=session_map[patient_id],
             modality="Fundus",
             image_name=row["Name"],
+            eye_side=extract_eye_side(row["Name"]),
             dme=row["DME"],
             dr=row["DR"]
         ))
@@ -333,6 +337,7 @@ def analysis_results(fundus_df, oct_df, scan_session_table):
             session_id=session_map[patient_id],
             modality="OCT",
             image_name=row["Name"],
+            eye_side=extract_eye_side(row["Name"]),
             dme=row["DME"],
             dr=row["DR"]
         ))
@@ -350,27 +355,27 @@ def analysis_results(fundus_df, oct_df, scan_session_table):
 
 
 
-
-
 # INSERT TO SQL
-
-def insert_table_to_sql(connection, table):
+def insert_table_to_sql(connection, table, commit=True):
     cursor = connection.cursor()
 
-    columns = list(table.data.columns)
-    columns_str = ", ".join(columns)
-    placeholders = ", ".join(["%s"] * len(columns))
+    try:
+        columns = list(table.data.columns)
+        columns_str = ", ".join(columns)
+        placeholders = ", ".join(["%s"] * len(columns))
 
-    sql = f"""
-    INSERT INTO {table.table_name} ({columns_str})
-    VALUES ({placeholders})
-    """
+        sql = f"""
+        INSERT INTO {table.table_name} ({columns_str})
+        VALUES ({placeholders})
+        """
 
-    for _, row in table.data.iterrows():
-        values = tuple(row[col] for col in columns)
-        cursor.execute(sql, values)
+        for _, row in table.data.iterrows():
+            values = tuple(row[col] for col in columns)
+            cursor.execute(sql, values)
 
-    connection.commit()
-    cursor.close()
+        if commit:
+            connection.commit()
+    finally:
+        cursor.close()
 
     print(f"{table.table_name} inserted successfully")

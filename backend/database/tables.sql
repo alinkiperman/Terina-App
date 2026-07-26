@@ -1,4 +1,6 @@
-DROP DATABASE IF EXISTS terina_app;
+-- Defines the relational schema for the Terina educational database.
+-- The tables store patients, scan sessions, medical profiles, images, and results.
+
 CREATE DATABASE terina_app;
 USE terina_app;
 
@@ -23,16 +25,14 @@ CREATE TABLE Scan_Session (
 
 CREATE TABLE Medical_Profile (
     profile_id INT AUTO_INCREMENT PRIMARY KEY,
-    patient_id VARCHAR(4) NOT NULL,
     session_id INT NOT NULL,
-    diabetes BOOLEAN,
-    family_history_diabetes BOOLEAN,
-    hypertension BOOLEAN,
-    vision_problems BOOLEAN,
-    previous_eye_disease BOOLEAN,
+    diabetes BOOLEAN NOT NULL,
+    family_history_diabetes BOOLEAN NOT NULL,
+    hypertension BOOLEAN NOT NULL,
+    vision_problems BOOLEAN NOT NULL,
+    previous_eye_disease BOOLEAN NOT NULL,
     profile_date DATE NOT NULL,
 
-    FOREIGN KEY (patient_id) REFERENCES Patient(patient_id),
     FOREIGN KEY (session_id) REFERENCES Scan_Session(session_id),
     UNIQUE (session_id)
 );
@@ -43,7 +43,7 @@ CREATE TABLE Medical_Profile (
 CREATE TABLE Fundus (
     name VARCHAR(255) PRIMARY KEY,
     session_id INT NOT NULL,
-    eye_side VARCHAR(10),
+    eye_side VARCHAR(10) NOT NULL,
     DME TINYINT,
     DR ENUM('0', 'NPDR', 'PDR') NULL,
 
@@ -53,7 +53,7 @@ CREATE TABLE Fundus (
 CREATE TABLE OCT (
     name VARCHAR(255) PRIMARY KEY,
     session_id INT NOT NULL,
-    eye_side VARCHAR(10),
+    eye_side VARCHAR(10) NOT NULL,
     DME TINYINT,
     DR ENUM('0', 'NPDR', 'PDR') NULL,
 
@@ -65,6 +65,7 @@ CREATE TABLE Analysis_Results (
     session_id INT NOT NULL,
     modality VARCHAR(20),        
     image_name VARCHAR(255),
+    eye_side VARCHAR(10) NOT NULL,
     DME TINYINT,
     DR ENUM('0', 'NPDR', 'PDR') NULL,
     confidence_score FLOAT,

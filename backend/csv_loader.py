@@ -1,3 +1,5 @@
+"""Loads and validates the source CSV files used to seed the database."""
+
 import pandas as pd
 
 
