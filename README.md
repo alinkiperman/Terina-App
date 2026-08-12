@@ -1,6 +1,6 @@
 # Terina App
 
-Terina App is an educational biomedical engineering project for managing and reviewing medical imaging data.
+Terina App is an biomedical engineering project for managing and reviewing medical imaging data.
 
 The system provides a MySQL database, backend logic, an internal AppAPI communication layer, and a user interface for managing patients, medical profiles, scan sessions, and analysis results.
 
